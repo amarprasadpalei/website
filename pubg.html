@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>eSports Tournament Hub — PUBG & Free Fire</title>
+<style>
+  :root{
+    --bg:#0b0f14; --card:#121821; --muted:#0f1420; --text:#e8eef6; --sub:#a7b3c7;
+    --acc:#6ac1ff; --acc2:#9bffb7; --warn:#ffd36a; --danger:#ff6a7a; --ok:#6affaf;
+    --chip:#1a2230; --outline:#2a3a52; --shadow: 0 10px 30px rgba(0,0,0,.35);
+    --radius: 18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:linear-gradient(180deg,#0a0f15 0%,#0c1220 100%);color:var(--text);font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif}
+  a{color:var(--acc);text-decoration:none}
+  .container{max-width:1100px;margin:0 auto;padding:18px}
+  header{
+    position:sticky;top:0;z-index:50;backdrop-filter: blur(10px);
+    background:linear-gradient(180deg,rgba(10,14,22,.85),rgba(10,14,22,.55));
+    border-bottom:1px solid rgba(255,255,255,.06)
+  }
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:36px;height:36px;border-radius:12px;background:radial-gradient(60% 60% at 30% 30%, #6ac1ff, transparent), radial-gradient(60% 60% at 70% 70%, #9bffb7, transparent), #101826;border:1px solid #2b3b55;box-shadow:var(--shadow)}
+  .title{font-weight:800;letter-spacing:.3px}
+  .sub{color:var(--sub);font-size:12px}
+  nav{display:flex;gap:8px;flex-wrap:wrap}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:14px}
+  @media(max-width:720px){.row{flex-direction:column;align-items:stretch}}
+
+  /* Buttons */
+  .btn{
+    position:relative; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    border:1px solid var(--outline); color:var(--text); background:transparent;
+    padding:10px 14px; border-radius:999px; cursor:pointer; transition:transform .08s ease, border-color .2s, box-shadow .2s;
+    outline:none; user-select:none;
+  }
+  .btn:hover{border-color:#3a78ff}
+  .btn:active{transform:translateY(1px) scale(.98)}
+  .btn .dot{width:6px;height:6px;border-radius:50%;background:var(--acc)}
+  .btn.primary{background:linear-gradient(135deg, rgba(106,193,255,.15), rgba(155,255,183,.12));}
+  .btn.success{border-color:#1f5d46;background:linear-gradient(135deg, rgba(106,255,175,.15), rgba(106,255,175,.06))}
+  .btn.warn{border-color:#6b5a20;background:linear-gradient(135deg, rgba(255,211,106,.15), rgba(255,211,106,.06))}
+  .btn.danger{border-color:#5d2731;background:linear-gradient(135deg, rgba(255,106,122,.15), rgba(255,106,122,.06))}
+  .btn.small{padding:6px 10px;font-size:12px}
+  .btn.block{width:100%}
+
+  /* Tabs */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tab{padding:8px 12px;border:1px solid var(--outline);border-radius:999px;cursor:pointer;color:var(--sub);transition:all .2s}
+  .tab.active{color:var(--text);border-color:#3a78ff;background:linear-gradient(135deg,rgba(58,120,255,.08),rgba(106,193,255,.06))}
+  
+  /* Cards */
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+  @media(max-width:920px){.grid{grid-template-columns:repeat(6,1fr)}}
+  @media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr)}}
+  .col-12{grid-column:span 12}
+  .col-8{grid-column:span 8}
+  .col-6{grid-column:span 6}
+  .col-4{grid-column:span 4}
+  .col-3{grid-column:span 3}
+  .card{
+    background:linear-gradient(180deg,#101725,#0e1522); border:1px solid #1e2a3d; border-radius:var(--radius); padding:14px; box-shadow:var(--shadow);
+  }
+  .card h3{margin:6px 0 4px 0}
+  .muted{color:var(--sub);font-size:13px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--chip);border:1px solid #2b3a53;font-size:12px}
+  .chip.live{border-color:#2a6b40}
+  .chip.full{border-color:#6b2a2a}
+  .chip.ended{border-color:#4a4a4a}
+  .hr{height:1px;background:linear-gradient(90deg,transparent,#233148,transparent);margin:10px 0}
+
+  /* Lists */
+  .list{display:flex;flex-direction:column;gap:10px}
+  .rowc{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+  /* Inputs */
+  .field{display:flex;flex-direction:column;gap:6px}
+  .input, select{
+    background:#0f1623;border:1px solid #223147;color:var(--text);border-radius:12px;padding:10px 12px;outline:none;
+  }
+  .input:focus, select:focus{border-color:#3a78ff;box-shadow:0 0 0 3px rgba(58,120,255,.15)}
+  label{font-size:12px;color:var(--sub)}
+  .pill{padding:6px 10px;border:1px dashed #2b3b55;border-radius:999px}
+  
+  /* Toast */
+  .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0f1726;border:1px solid #2a3b58;padding:10px 14px;border-radius:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s}
+  .toast.show{opacity:1}
+
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;padding:16px;z-index:60}
+  .overlay.show{display:grid}
+  .modal{max-width:520px;width:100%;background:#0f1724;border:1px solid #2a3a54;border-radius:16px;box-shadow:var(--shadow);padding:14px}
+  .modal h3{margin:6px 0 4px}
+
+  /* Mini chart */
+  canvas{width:100%;height:160px;background:#0f1522;border:1px solid #1f2b40;border-radius:12px}
+
+  /* Section titles */
+  h2{margin:10px 0}
+  .badge{font-size:11px;color:#7fb3ff;border:1px solid #2a3a54;border-radius:999px;padding:4px 8px}
+</style>
+</head>
+<body>
+  <header>
+    <div class="container row">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <div class="title">eSports Tournament Hub</div>
+          <div class="sub">PUBG Mobile • Free Fire • Custom Rooms</div>
+        </div>
+      </div>
+      <nav class="tabs" id="topTabs">
+        <div class="tab active" data-tab="user">User App</div>
+        <div class="tab" data-tab="wallet">Wallet</div>
+        <div class="tab" data-tab="profile">Profile</div>
+        <div class="tab" data-tab="history">History</div>
+        <div class="tab" data-tab="admin">Admin Panel</div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- USER: Tournaments -->
+    <section id="user" class="grid">
+      <div class="col-12 card">
+        <div class="rowc">
+          <h2>Available Tournaments</h2>
+          <div class="row" style="gap:8px">
+            <select id="gameFilter">
+              <option value="ALL">All Games</option>
+              <option value="PUBG">PUBG Mobile</option>
+              <option value="FREEFIRE">Free Fire</option>
+            </select>
+            <select id="statusFilter">
+              <option value="ALL">All Status</option>
+              <option value="LIVE">LIVE</option>
+              <option value="FULL">FULL</option>
+              <option value="ENDED">ENDED</option>
+            </select>
+            <button class="btn" id="refresh"><span class="dot"></span>Refresh</button>
+          </div>
+        </div>
+        <div class="hr"></div>
+        <div id="tList" class="list"></div>
+      </div>
+
+      <div class="col-12 grid">
+        <div class="col-6 card">
+          <h3>Quick Launch</h3>
+          <div class="muted">On Android, these try to open the installed game app.</div>
+          <div class="hr"></div>
+          <div class="list">
+            <button class="btn primary block" data-launch="com.tencent.ig">Launch PUBG Mobile</button>
+            <button class="btn primary block" data-launch="com.dts.freefireth">Launch Free Fire</button>
+            <button class="btn primary block" data-launch="com.dts.freefiremax">Launch Free Fire MAX</button>
+            <div class="muted" style="font-size:12px">Note: Browser/OS may block deep links. Users can still copy <span class="pill">Room ID/Password</span> below.</div>
+          </div>
+        </div>
+        <div class="col-6 card">
+          <h3>Room Info (LIVE)</h3>
+          <div class="muted">Copy Room ID & Password for the match you joined.</div>
+          <div class="hr"></div>
+          <div id="roomBox" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WALLET -->
+    <section id="wallet" class="grid" style="display:none">
+      <div class="col-12 card">
+        <div class="rowc">
+          <h2>Wallet</h2>
+          <div class="badge">Mock • localStorage</div>
+        </div>
+        <div class="hr"></div>
+        <div class="grid">
+          <div class="col-6">
+            <div class="card">
+              <h3>Balance</h3>
+              <div class="hr"></div>
+              <div class="rowc"><div class="muted">Current Balance</div><div id="balance" style="font-size:22px;font-weight:800">₹0</div></div>
+              <div id="upiNote" class="muted" style="margin-top:8px">Payments demo only. Integrate Razorpay/Stripe in production.</div>
+            </div>
+            <div class="card">
+              <h3>Add Money</h3>
+              <div class="hr"></div>
+              <div class="field"><label>Amount (₹)</label><input class="input" id="addAmt" type="number" min="1" placeholder="e.g., 50" /></div>
+              <div class="row" style="margin-top:8px">
+                <button class="btn success" id="addMoney"><span class="dot"></span>Add</button>
+                <button class="btn warn" id="demoPay">Simulate Payment</button>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Withdraw</h3>
+              <div class="hr"></div>
+              <div class="field"><label>Amount (₹)</label><input class="input" id="wdAmt" type="number" min="1" placeholder="e.g., 100" /></div>
+              <div class="field"><label>UPI ID</label><input class="input" id="upiId" placeholder="example@upi" /></div>
+              <button class="btn danger" id="withdraw">Request Withdraw</button>
+              <div class="muted" style="margin-top:8px">Admin approval required (demo auto-approves if wallet ≥ amount).</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="card">
+              <h3>Transactions</h3>
+              <div class="hr"></div>
+              <div id="txList" class="list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="profile" class="grid" style="display:none">
+      <div class="col-12 card">
+        <div class="rowc"><h2>Profile & Stats</h2><div class="badge">Local Only</div></div>
+        <div class="hr"></div>
+        <div class="grid">
+          <div class="col-6">
+            <div class="card">
+              <div class="field"><label>Username</label><input id="uname" class="input" placeholder="GamerRahul" /></div>
+              <div class="field"><label>Email</label><input id="email" class="input" placeholder="you@example.com" /></div>
+              <div class="field"><label>Game UID (PUBG/FF)</label><input id="gameuid" class="input" placeholder="Your in-game ID" /></div>
+              <div class="row" style="margin-top:8px"><button class="btn primary" id="saveProfile">Save Profile</button></div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="card">
+              <h3>Stats</h3>
+              <div class="rowc"><div class="muted">Matches Played</div><strong id="sMatches">0</strong></div>
+              <div class="rowc"><div class="muted">Wins</div><strong id="sWins">0</strong></div>
+              <div class="rowc"><div class="muted">Earnings</div><strong id="sEarn">₹0</strong></div>
+              <div class="hr"></div>
+              <canvas id="chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="history" class="grid" style="display:none">
+      <div class="col-12 card">
+        <div class="rowc"><h2>Tournament History</h2><div class="badge">Your Past Matches</div></div>
+        <div class="hr"></div>
+        <div id="hList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="admin" class="grid" style="display:none">
+      <div class="col-12 card">
+        <div class="rowc">
+          <h2>Admin Panel</h2>
+          <div class="row">
+            <input class="input" id="adminKey" placeholder="Enter admin key (demo: admin123)" style="width:220px" />
+            <button class="btn" id="adminLogin">Unlock</button>
+          </div>
+        </div>
+        <div class="hr"></div>
+
+        <div id="adminWrap" style="display:none">
+          <div class="grid">
+            <div class="col-6 card">
+              <h3>Create / Edit Tournament</h3>
+              <div class="hr"></div>
+              <div class="field"><label>Title</label><input id="aTitle" class="input" placeholder="PUBG Solo Room — ₹20 Entry" /></div>
+              <div class="field">
+                <label>Game</label>
+                <select id="aGame">
+                  <option value="PUBG">PUBG Mobile</option>
+                  <option value="FREEFIRE">Free Fire</option>
+                </select>
+              </div>
+              <div class="field"><label>Entry Fee (₹)</label><input id="aFee" class="input" type="number" min="0" value="10" /></div>
+              <div class="field"><label>Max Players</label><input id="aMax" class="input" type="number" min="2" value="100" /></div>
+              <div class="field"><label>Room ID</label><input id="aRoom" class="input" placeholder="1234567" /></div>
+              <div class="field"><label>Password</label><input id="aPass" class="input" placeholder="abcd" /></div>
+              <div class="row" style="margin-top:8px">
+                <button class="btn success" id="aCreate">Create</button>
+                <button class="btn warn" id="aUpdate">Update</button>
+                <button class="btn danger" id="aDelete">Delete</button>
+              </div>
+              <div class="muted" id="editHint" style="margin-top:8px">Tip: click a tournament from list to load for editing.</div>
+            </div>
+
+            <div class="col-6 card">
+              <h3>Manage</h3>
+              <div class="hr"></div>
+              <div class="list" id="aList"></div>
+              <div class="hr"></div>
+              <div class="row" style="gap:8px">
+                <button class="btn" id="aEnd">End & Publish Results</button>
+                <button class="btn" id="aPrize">Distribute Prizes</button>
+              </div>
+              <div class="muted" style="margin-top:8px">Results: Top 3 get prize (demo). You can tweak logic in code.</div>
+            </div>
+
+            <div class="col-12 card">
+              <h3>Analytics (Demo)</h3>
+              <div class="hr"></div>
+              <div class="rowc">
+                <div class="pill">Revenue: <strong id="anRev">₹0</strong></div>
+                <div class="pill">Users: <strong id="anUsers">0</strong></div>
+                <div class="pill">Matches: <strong id="anMatches">0</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- JOIN MODAL -->
+  <div class="overlay" id="joinModal">
+    <div class="modal">
+      <h3>Join Tournament</h3>
+      <div class="muted">Fill your details to join. Entry fee will be deducted.</div>
+      <div class="hr"></div>
+      <div class="field"><label>In-Game Name</label><input id="mIGN" class="input" placeholder="Your IGN" /></div>
+      <div class="field"><label>Game UID</label><input id="mUID" class="input" placeholder="Your UID" /></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="mCancel">Cancel</button>
+        <button class="btn success" id="mJoin">Confirm Join</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">Saved</div>
+
+<script>
+/* ========= UTIL ========= */
+const $ = (q,ctx=document)=>ctx.querySelector(q);
+const $$ = (q,ctx=document)=>Array.from(ctx.querySelectorAll(q));
+const store = {
+  get(k, def){ try{ return JSON.parse(localStorage.getItem(k)) ?? def }catch{ return def } },
+  set(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
+};
+const fmtR = n => "₹"+Number(n||0).toLocaleString("en-IN");
+const nowId = ()=> Date.now().toString(36);
+
+/* ========= STATE ========= */
+let user = store.get("user",{ id:"u1", name:"Guest", email:"", uid:"", blocked:false,
+  stats:{matches:0,wins:0,earn:0}, wallet:0, tx:[], joined:[], notifications:[] });
+let tournaments = store.get("tourn",[
+  {id:"t1", title:"PUBG Solo — ₹10 Entry", game:"PUBG", fee:10, max:100, players:[], status:"LIVE", room:"7845123", pass:"abcd", leaderboard:[]},
+  {id:"t2", title:"Free Fire Squad — ₹20 Entry", game:"FREEFIRE", fee:20, max:48, players:[], status:"LIVE", room:"223344", pass:"wxyz", leaderboard:[]},
+  {id:"t3", title:"PUBG TDM — Free Entry", game:"PUBG", fee:0, max:16, players:[], status:"FULL", room:"900111", pass:"free", leaderboard:[]},
+  {id:"t4", title:"Free Fire Snipers — ₹15", game:"FREEFIRE", fee:15, max:24, players:[], status:"ENDED", room:"555222", pass:"over", leaderboard:[{uid:"demo",ign:"Ace",kills:8,rank:1,prize:50}]}
+]);
+let adminUnlocked = false;
+let editId = null;
+sync();
+
+/* ========= UI NAV ========= */
+const sections = ["user","wallet","profile","history","admin"];
+$("#topTabs").addEventListener("click", e=>{
+  const t = e.target.closest(".tab"); if(!t) return;
+  $$(".tab",$("#topTabs")).forEach(x=>x.classList.remove("active"));
+  t.classList.add("active");
+  sections.forEach(id=> $("#" + id).style.display = id===t.dataset.tab ? "" : "none");
+});
+
+/* ========= TOAST ========= */
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),1500); }
+
+/* ========= RENDER ========= */
+function renderTournaments(){
+  const list = $("#tList"); list.innerHTML="";
+  const gf = $("#gameFilter").value, sf = $("#statusFilter").value;
+  tournaments
+    .filter(t => (gf==="ALL"||t.game===gf) && (sf==="ALL"||t.status===sf))
+    .forEach(t=>{
+      const joined = user.joined.includes(t.id);
+      const card = document.createElement("div"); card.className="card";
+      const badge = `<span class="chip ${t.status.toLowerCase()}">${t.status}</span>`;
+      card.innerHTML = `
+        <div class="rowc">
+          <div>
+            <h3>${t.title}</h3>
+            <div class="muted">${t.game} • Entry ${fmtR(t.fee)} • Players ${t.players.length}/${t.max}</div>
+          </div>
+          <div>${badge}</div>
+        </div>
+        <div class="hr"></div>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button class="btn ${joined?'warn':'success'}" data-act="join" data-id="${t.id}">
+            <span class="dot"></span>${joined ? 'Joined' : 'Join Now'}
+          </button>
+          <button class="btn" data-act="copy" data-id="${t.id}">Copy Room & Pass</button>
+          <button class="btn" data-act="launch" data-game="${t.game}">Launch ${t.game==='PUBG'?'PUBG':'Free Fire'}</button>
+          <button class="btn" data-act="board" data-id="${t.id}">Leaderboard</button>
+        </div>`;
+      list.appendChild(card);
+      card.addEventListener("click", ev=>{
+        const btn = ev.target.closest("button"); if(!btn) return;
+        const act = btn.dataset.act; const id = btn.dataset.id; const tt = tournaments.find(x=>x.id===id);
+        if(act==="join") handleJoin(tt);
+        if(act==="copy"){ navigator.clipboard.writeText(`Room: ${tt.room} | Pass: ${tt.pass}`); toast("Copied Room & Password!"); renderRooms(); }
+        if(act==="launch") launchGame(btn.dataset.game);
+        if(act==="board") showBoard(tt);
+      });
+      // Load to admin edit on card click (if unlocked)
+      card.addEventListener("dblclick", ()=>{
+        if(!adminUnlocked) return; editId = t.id; loadAdminForm(t); toast("Loaded in Admin Editor");
+      });
+    });
+}
+function renderRooms(){
+  const box = $("#roomBox"); box.innerHTML="";
+  user.joined.forEach(id=>{
+    const t = tournaments.find(x=>x.id===id); if(!t) return;
+    const row = document.createElement("div"); row.className="rowc";
+    row.innerHTML = `<div>
+      <div><strong>${t.title}</strong> — <span class="muted">${t.game}</span></div>
+      <div class="muted" style="font-size:12px">Room: <span class="pill">${t.room}</span> Password: <span class="pill">${t.pass}</span></div>
+    </div>
+    <button class="btn small" data-copy="${t.id}">Copy</button>`;
+    box.appendChild(row);
+    row.querySelector("button").onclick=()=>{navigator.clipboard.writeText(`Room: ${t.room} | Pass: ${t.pass}`); toast("Copied!")}
+  });
+}
+function renderWallet(){
+  $("#balance").textContent = fmtR(user.wallet);
+  const tx = $("#txList"); tx.innerHTML="";
+  [...user.tx].reverse().forEach(t=>{
+    const item = document.createElement("div"); item.className="rowc";
+    item.innerHTML = `<div class="muted">${new Date(t.time).toLocaleString()}</div>
+      <div>${t.note}</div>
+      <div style="min-width:80px;text-align:right">${(t.amt>=0?'+':'')+fmtR(t.amt)}</div>`;
+    tx.appendChild(item);
+  });
+}
+function renderProfile(){
+  $("#uname").value = user.name||"";
+  $("#email").value = user.email||"";
+  $("#gameuid").value = user.uid||"";
+  $("#sMatches").textContent = user.stats.matches;
+  $("#sWins").textContent = user.stats.wins;
+  $("#sEarn").textContent = fmtR(user.stats.earn);
+  drawChart();
+}
+function renderHistory(){
+  const h = $("#hList"); h.innerHTML="";
+  user.joined.forEach(id=>{
+    const t = tournaments.find(x=>x.id===id); if(!t) return;
+    const row = document.createElement("div"); row.className="rowc";
+    const rank = (t.leaderboard.find(x=>x.uid===user.uid)?.rank) ?? "-";
+    row.innerHTML = `<div><strong>${t.title}</strong> • <span class="muted">${t.status}</span></div>
+    <div>Rank: <strong>${rank}</strong></div>`;
+    h.appendChild(row);
+  });
+}
+function renderAdmin(){
+  if(!adminUnlocked){ $("#adminWrap").style.display="none"; return }
+  $("#adminWrap").style.display="";
+  const list = $("#aList"); list.innerHTML="";
+  tournaments.forEach(t=>{
+    const item = document.createElement("div"); item.className="rowc";
+    item.style.cursor="pointer";
+    item.innerHTML = `<div><strong>${t.title}</strong> <span class="muted">(${t.game} • ${t.status})</span></div>
+      <div class="row" style="gap:6px">
+        <span class="chip">${t.players.length}/${t.max}</span>
+        <button class="btn small" data-id="${t.id}">Select</button>
+      </div>`;
+    list.appendChild(item);
+    item.querySelector("button").onclick=()=>{ editId=t.id; loadAdminForm(t); toast("Loaded for edit"); }
+  });
+  updateAnalytics();
+}
+function drawChart(){
+  const c = $("#chart"); const ctx = c.getContext("2d");
+  ctx.clearRect(0,0,c.width,c.height);
+  const w = c.width, h = c.height, pad=20;
+  const points = [...Array(8)].map((_,i)=> (user.stats.matches>0 ? Math.max(1,(user.stats.wins*10)/Math.max(1,user.stats.matches)) : 0) + Math.random()*8 + i*2 );
+  ctx.strokeStyle = "rgba(122,182,255,.9)"; ctx.lineWidth=2;
+  ctx.beginPath();
+  points.forEach((v,i)=>{ const x = pad + i*( (w-2*pad)/(points.length-1) ); const y = h-pad - (v/30)*(h-2*pad); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.stroke();
+  ctx.fillStyle = "rgba(106,193,255,.15)";
+  ctx.lineTo(w-pad,h-pad); ctx.lineTo(pad,h-pad); ctx.closePath(); ctx.fill();
+}
+
+/* ========= ACTIONS ========= */
+$("#refresh").onclick = ()=>{ renderTournaments(); toast("Refreshed") };
+$("#gameFilter").onchange = $("#statusFilter").onchange = renderTournaments;
+
+function handleJoin(t){
+  if(user.blocked){ toast("You are blocked by admin."); return }
+  if(t.status!=="LIVE"){ toast("Tournament not joinable."); return }
+  if(t.players.length>=t.max){ toast("Room is full."); return }
+  if(user.joined.includes(t.id)){ toast("Already joined."); return }
+  if(user.wallet < t.fee){ toast("Insufficient balance. Add money in wallet."); sections.forEach(id=>$("#"+id).style.display = id==="wallet"?"":"none"); $$(".tab",$("#topTabs")).forEach(x=>x.classList.remove("active")); $$("[data-tab=wallet]")[0].classList.add("active"); return }
+  // open modal
+  $("#joinModal").classList.add("show");
+  $("#mIGN").value = user.name || "";
+  $("#mUID").value = user.uid || "";
+  $("#mJoin").onclick = ()=>{
+    const ign = $("#mIGN").value.trim(); const uid = $("#mUID").value.trim();
+    if(!ign || !uid) return toast("Enter IGN and UID");
+    user.wallet -= t.fee;
+    user.tx.push({time:Date.now(), amt:-t.fee, note:`Joined: ${t.title}`});
+    user.joined.push(t.id);
+    t.players.push({uid:user.uid||uid, ign});
+    user.notifications.push({time:Date.now(), msg:`Joined ${t.title}. Room ${t.room}, Pass ${t.pass}`});
+    user.stats.matches += 1;
+    sync(); renderWallet(); renderRooms(); renderTournaments(); renderHistory(); toast("Joined successfully!");
+    $("#joinModal").classList.remove("show");
+  };
+  $("#mCancel").onclick = ()=>$("#joinModal").classList.remove("show");
+}
+
+function showBoard(t){
+  const ranks = t.leaderboard.length ? t.leaderboard : [{uid:"demo1",ign:"Nova",kills:7,rank:1},{uid:"demo2",ign:"Blaze",kills:5,rank:2},{uid:"demo3",ign:"Rogue",kills:3,rank:3}];
+  const modal = document.createElement("div"); modal.className="overlay show";
+  modal.innerHTML = `<div class="modal"><h3>Leaderboard — ${t.title}</h3><div class="hr"></div>
+    <div class="list">${ranks.map(r=>`<div class="rowc"><div>#${r.rank} — <strong>${r.ign}</strong> <span class="muted">(${r.kills} kills)</span></div><div class="pill">Prize: ${r.prize?fmtR(r.prize):'-'}</div></div>`).join("")}</div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="cClose">Close</button></div></div>`;
+  document.body.appendChild(modal); modal.querySelector("#cClose").onclick=()=>modal.remove();
+}
+
+/* Wallet */
+$("#addMoney").onclick = ()=>{
+  const amt = Number($("#addAmt").value||0); if(amt<=0) return toast("Enter valid amount");
+  user.wallet += amt; user.tx.push({time:Date.now(), amt, note:"Wallet Add (manual)"}); sync(); renderWallet(); toast("Money added");
+};
+$("#demoPay").onclick = ()=>{ const amt = Math.floor(50+Math.random()*200); user.wallet += amt; user.tx.push({time:Date.now(), amt, note:"Payment Gateway (simulated)"}); sync(); renderWallet(); toast(`Payment success: ${fmtR(amt)}`) };
+$("#withdraw").onclick = ()=>{
+  const amt = Number($("#wdAmt").value||0); const upi = $("#upiId").value.trim();
+  if(amt<=0||!upi) return toast("Enter amount & UPI");
+  if(user.wallet<amt) return toast("Insufficient balance");
+  user.wallet -= amt; user.tx.push({time:Date.now(), amt:-amt, note:`Withdraw to ${upi}`}); sync(); renderWallet(); toast("Withdraw requested (demo approved)");
+};
+
+/* Profile */
+$("#saveProfile").onclick = ()=>{
+  user.name = $("#uname").value.trim()||"Player";
+  user.email = $("#email").value.trim();
+  user.uid = $("#gameuid").value.trim();
+  sync(); renderProfile(); toast("Profile saved");
+};
+
+/* Launch intents (Android) */
+function launchGame(game){
+  let pkg = (game==="PUBG") ? "com.tencent.ig" : "com.dts.freefireth";
+  const url = `intent://launch/#Intent;package=${pkg};end`;
+  window.location.href = url;
+}
+$$("[data-launch]").forEach(b=> b.onclick = ()=>{ const pkg = b.dataset.launch; window.location.href = `intent://launch/#Intent;package=${pkg};end`; });
+
+/* Admin */
+$("#adminLogin").onclick = ()=>{
+  const key = $("#adminKey").value.trim();
+  if(key==="admin123"){ adminUnlocked = true; toast("Admin unlocked"); renderAdmin(); }
+  else toast("Invalid key");
+};
+$("#aCreate").onclick = ()=>{
+  if(!adminUnlocked) return toast("Unlock admin first");
+  const t = readForm(); t.id = nowId(); t.status="LIVE"; t.players=[]; t.leaderboard=[];
+  tournaments.push(t); sync(); renderTournaments(); renderAdmin(); toast("Tournament created");
+};
+$("#aUpdate").onclick = ()=>{
+  if(!adminUnlocked) return toast("Unlock admin first");
+  if(!editId) return toast("Select a tournament");
+  const idx = tournaments.findIndex(x=>x.id===editId); if(idx<0) return;
+  tournaments[idx] = {...tournaments[idx], ...readForm()};
+  sync(); renderTournaments(); renderAdmin(); toast("Updated");
+};
+$("#aDelete").onclick = ()=>{
+  if(!adminUnlocked) return toast("Unlock admin first");
+  if(!editId) return toast("Select a tournament");
+  tournaments = tournaments.filter(x=>x.id!==editId); editId=null; sync(); renderTournaments(); renderAdmin(); toast("Deleted");
+};
+$("#aEnd").onclick = ()=>{
+  if(!adminUnlocked) return toast("Unlock admin first");
+  if(!editId) return toast("Select a tournament");
+  const t = tournaments.find(x=>x.id===editId); if(!t) return;
+  t.status="ENDED";
+  // generate demo leaderboard based on players
+  const ranks = (t.players.length? t.players: [{uid:"x1",ign:"Nova"},{uid:"x2",ign:"Blaze"},{uid:"x3",ign:"Rogue"}]).slice(0,10)
+    .map((p,i)=>({uid:p.uid,ign:p.ign||("Player"+(i+1)),kills:Math.floor(Math.random()*9),rank:i+1}));
+  t.leaderboard = ranks;
+  sync(); renderTournaments(); renderAdmin(); renderHistory(); toast("Ended & Results ready");
+};
+$("#aPrize").onclick = ()=>{
+  if(!adminUnlocked) return toast("Unlock admin first");
+  if(!editId) return toast("Select a tournament");
+  const t = tournaments.find(x=>x.id===editId); if(!t||t.status!=="ENDED") return toast("End tournament first");
+  const prizes = [100,60,40]; // demo prize pool
+  t.leaderboard.slice(0,3).forEach((r,i)=>{ r.prize = prizes[i]||0; if(r.uid===user.uid){ user.wallet += r.prize; user.stats.earn += r.prize;
+    user.tx.push({time:Date.now(), amt:r.prize, note:`Prize: ${t.title} (Rank #${r.rank})`}); }});
+  sync(); renderWallet(); renderProfile(); toast("Prizes distributed (demo)");
+};
+
+function readForm(){
+  return {
+    title: $("#aTitle").value.trim()||"Untitled",
+    game: $("#aGame").value,
+    fee: Number($("#aFee").value||0),
+    max: Number($("#aMax").value||0),
+    room: $("#aRoom").value.trim(),
+    pass: $("#aPass").value.trim(),
+  };
+}
+function loadAdminForm(t){
+  $("#aTitle").value=t.title; $("#aGame").value=t.game; $("#aFee").value=t.fee; $("#aMax").value=t.max; $("#aRoom").value=t.room; $("#aPass").value=t.pass;
+}
+
+/* ========= SYNC ========= */
+function sync(){
+  store.set("user", user); store.set("tourn", tournaments);
+}
+
+/* ========= INIT ========= */
+renderTournaments(); renderRooms(); renderWallet(); renderProfile(); renderHistory(); renderAdmin();
+</script>
+</body>
+</html>
